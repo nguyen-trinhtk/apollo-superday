@@ -1,4 +1,4 @@
-# Apollo Vehicle Service
+# Apollo Superday Project
 
 A CRUD web service for managing `Vehicle` records.
 
@@ -17,7 +17,7 @@ A CRUD web service for managing `Vehicle` records.
 (root)/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py                # app setup, router include, 400/422/404 exception handlers
+│   ├── main.py                # app setup, router include, exception handlers
 │   ├── config.py              # Settings (DATABASE_URL)
 │   ├── database.py            # engine, SessionLocal, Base, get_db()
 │   ├── models/
@@ -32,6 +32,9 @@ A CRUD web service for managing `Vehicle` records.
 │   └── routers/
 │       ├── __init__.py
 │       └── vehicle.py         # /vehicle endpoints
+├── docs/
+│   ├── requirements.md        # exercise requirements
+│   └── plan.md                # implementation plan
 ├── tests/
 │   ├── __init__.py
 │   ├── conftest.py            # in-memory SQLite + TestClient fixtures
