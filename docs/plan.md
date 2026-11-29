@@ -4,7 +4,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 
 ## A. Tech stack
 
-- **FastAPI:** Lightweight backend framework with routing, validation and auto-generated docs. 
+- **Python + FastAPI:** App backend (with routing, type-checking and docs generation)
+    - **Ruff:** Linting & formatting Python code
+- **Uvicorn:** ASGI server to run the app
 - **Pydantic:** Data validation framework that returns all error fields (instead of just first error). Good for 422.
 - **SQLite:** Lightweight SQL database that comes with Python (to avoid heavy setup). Chose SQL rather than NoSQL since vehicle classes are already structured.
 - **SQLAlchemy:** Object-relational mapper (ORM) for easy-switch to other SQL databases (like Postgres, MySQL, etc.) when scale.
@@ -13,9 +15,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 ## B. Roadmap
 
 ### 0. Tooling
-- [ ] `pyproject.toml` with runtime and dev dependencies
-- [ ] `Makefile`: `install`, `run`, `test`, `lint`
-- [ ] `.env.example`
+- [x] `pyproject.toml` with runtime and dev dependencies
+- [x] `Makefile`: `install`, `run`, `test`, `lint`
+- [x] `.env.example`
 
 **Deliverable:** `make install && make test` runs (an empty suite is fine).
 
