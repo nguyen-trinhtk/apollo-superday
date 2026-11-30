@@ -22,10 +22,10 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** `make install && make test` runs (an empty suite is fine).
 
 ### 1. Data layer
-- [ ] `config.py`: settings (`DATABASE_URL`)
-- [ ] `database.py`: engine, session, `get_db()`
-- [ ] `models/vehicle.py`: `Vehicle` table with a unique VIN
-- [ ] Tables created on startup
+- [x] `config.py`: settings (`DATABASE_URL`)
+- [x] `database.py`: engine, session, `get_db()`
+- [x] `models/vehicle.py`: `Vehicle` table with a unique VIN
+- [x] Tables created on startup
 
 **Deliverable:** `make run` starts the app and creates the SQLite file.
 
