@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 # Project name and description
 [project]
-name = "apollo-vehicle-service"
+name = "apollo-superday-vehicle-service"
 version = "0.1.0"
 description = "CRUD web service for Vehicle records"
 readme = "README.md"

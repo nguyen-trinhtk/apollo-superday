@@ -1,6 +1,6 @@
 # API Reference
 
-Interactive docs (OpenAPI) are served at http://127.0.0.1:8000/docs while the app runs.
+Interactive docs (OpenAPI) are served at http://127.0.0.1:8000/docs while the app runs. The examples use the local URL. For the live service, replace `http://127.0.0.1:8000` with https://apollo-superday.onrender.com.
 
 | Method | URI | Success | Description |
 |---|---|---|---|

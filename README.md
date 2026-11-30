@@ -1,5 +1,7 @@
 # Apollo Superday Project
 
+[![CI](https://github.com/nguyen-trinhtk/apollo-superday/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyen-trinhtk/apollo-superday/actions/workflows/ci.yml)
+
 A CRUD web service for `Vehicle` records, keyed by VIN. Built with Python 3.12, FastAPI, Pydantic, SQLAlchemy and SQLite, and tested with pytest.
 
 ## Quick start
@@ -15,6 +17,15 @@ make test       # runs all tests (make coverage adds line coverage)
 ```
 
 Other targets are `lint`, `format` and `clean`. The database is set by `DATABASE_URL`, which defaults to `sqlite:///./vehicles.db`. Set it in the environment or in a `.env` file (see `.env.example`).
+
+## Live service
+
+Hosted on Render's free tier at https://apollo-superday.onrender.com (interactive docs at `/docs`). To try the curl examples there, replace `http://127.0.0.1:8000` with this URL.
+
+- The first request after 15 minutes idle takes about a minute while the service wakes up.
+- Data resets on every restart or redeploy: SQLite lives on Render's ephemeral disk.
+
+CI (GitHub Actions) runs `make lint` and `make coverage` on every push and pull request to `main`. Render deploys `main` only after CI passes (`render.yaml`).
 
 ## API
 

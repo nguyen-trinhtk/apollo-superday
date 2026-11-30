@@ -38,9 +38,12 @@ Diagrams (Mermaid, rendered on GitHub):
 │   ├── conftest.py            # in-memory SQLite + TestClient fixtures
 │   ├── test_vehicle_schema.py # unit tests (validation rules)
 │   └── test_vehicle_api.py    # component tests (endpoints over HTTP)
+├── .github/workflows/ci.yml   # CI: lint + tests with coverage on push/PR to main
 ├── .env.example               # config template (.env is gitignored)
+├── .python-version            # Python 3.12, read by CI and Render
 ├── Makefile
-└── pyproject.toml
+├── pyproject.toml
+└── render.yaml                # Render Blueprint (free web service)
 ```
 
 ## Design decisions
@@ -70,6 +73,13 @@ Diagrams (Mermaid, rendered on GitHub):
 **Testing**
 - Component tests run against a fresh in-memory SQLite database per test, so `vehicles.db` is never touched.
 - They patch the app's engine instead of overriding dependencies, so the real startup and `get_db` run.
+
+**CI and hosting**
+- CI runs the same `make` targets as a local checkout, so a green local run predicts a green CI run.
+- The Python version is pinned once, in `.python-version`, which both GitHub Actions and Render read.
+- Render is the host because the app needs a running server (GitHub Pages is static only) and Render has a free tier (Heroku doesn't).
+- Render deploys a commit only after its CI checks pass (`autoDeployTrigger: checksPass`), so a red build never goes live. The health check hits `GET /vehicle`, which also exercises the database.
+- The free tier's disk is ephemeral, so data resets on restart. Persistent data would need Render Postgres via `DATABASE_URL`.
 
 ## How to extend
 
