@@ -1,79 +1,44 @@
 # Apollo Superday Project
 
-A CRUD web service for managing `Vehicle` records.
+A CRUD web service for `Vehicle` records, keyed by VIN. Built with Python 3.12, FastAPI, Pydantic, SQLAlchemy and SQLite, and tested with pytest.
 
-## Tech Stack
+## Quick start
 
-| Layer | Choice |
-|---|---|
-| Language | Python 3.12 |
-| API | FastAPI + Pydantic |
-| Database | SQLite + SQLAlchemy |
-| Testing | pytest |
+Requires Python 3.12+ (`brew install python@3.12`) and `make`.
 
-## Project Structure
-
+```bash
+git clone https://github.com/nguyen-trinhtk/apollo-superday.git
+cd apollo-superday
+make install    # creates .venv and installs dependencies
+make run        # serves on http://127.0.0.1:8000, interactive docs at /docs
+make test       # runs all tests (make coverage adds line coverage)
 ```
-(root)/
-├── app/
-│   ├── __init__.py
-│   ├── main.py                # app setup, router include, exception handlers
-│   ├── config.py              # Settings (DATABASE_URL)
-│   ├── database.py            # engine, SessionLocal, Base, get_db()
-│   ├── models/
-│   │   ├── __init__.py
-│   │   └── vehicle.py         # Vehicle ORM model
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   └── vehicle.py         # VehicleBase, VehicleCreate, VehicleUpdate, VehicleRead, ErrorResponse
-│   ├── crud/
-│   │   ├── __init__.py
-│   │   └── vehicle.py         # DB operations
-│   └── routers/
-│       ├── __init__.py
-│       └── vehicle.py         # /vehicle endpoints
-├── docs/
-│   ├── requirements.md        # exercise requirements
-│   └── plan.md                # implementation plan
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py            # in-memory SQLite + TestClient fixtures
-│   ├── test_vehicle_api.py    # component tests (endpoints, status codes)
-│   └── test_vehicle_schema.py # unit tests (validation rules)
-├── .env.example               # config template (.env is gitignored)
-├── .gitignore
-├── pyproject.toml
-└── README.md
-```
+
+Other targets are `lint`, `format` and `clean`. The database is set by `DATABASE_URL`, which defaults to `sqlite:///./vehicles.db`. Set it in the environment or in a `.env` file (see `.env.example`).
 
 ## API
 
 | Method | URI | Success | Description |
 |---|---|---|---|
-| `GET` | `/vehicle` | `200 OK` | List all vehicles |
-| `POST` | `/vehicle` | `201 Created` | Create a vehicle |
-| `GET` | `/vehicle/{vin}` | `200 OK` | Get a vehicle by VIN |
-| `PUT` | `/vehicle/{vin}` | `200 OK` | Update a vehicle |
-| `DELETE` | `/vehicle/{vin}` | `204 No Content` | Delete a vehicle |
+| `GET` | `/vehicle` | `200` | List all vehicles |
+| `POST` | `/vehicle` | `201` | Create a vehicle |
+| `GET` | `/vehicle/{vin}` | `200` | Get a vehicle by VIN (any case) |
+| `PUT` | `/vehicle/{vin}` | `200` | Replace a vehicle's attributes |
+| `DELETE` | `/vehicle/{vin}` | `204` | Delete a vehicle |
 
-Errors: `400` for unparseable JSON, `422` for validation failures, `404` for unknown VIN.
-
-## Setup
-
-_TBD_
-
-## Running Tests
+Errors return `400` for an unparseable body, `404` for an unknown VIN, `409` for a duplicate VIN and `422` for invalid fields. All errors share one body: `{"status", "message", "errors": [{"field", "message"}]}`.
 
 ```bash
-make test       # all tests
-make coverage   # tests + line coverage of app/ (currently 100%)
+curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' \
+  -d '{"vin": "1HGCM82633A004352", "manufacturer_name": "Honda", "description": "Sedan",
+       "horse_power": 240, "model_name": "Accord", "model_year": 2023,
+       "purchase_price": 25999.99, "fuel_type": "Gasoline"}'
 ```
 
-| Module | Type | Description |
-|---|---|---|
-| `tests/test_vehicle_schema.py` | Unit | Covers every validation rule on the Pydantic schemas |
-| `tests/test_vehicle_api.py` | Component | Covers every endpoint over HTTP (status codes, bodies, stored state, error shape) |
+## Docs
 
-Since component tests run against a fresh in-memory SQLite database per test, `vehicles.db` is never touched. 
-
-Full list of test cases is in [docs/test-case.md](docs/test-case.md).
+- [API reference](docs/api.md): field rules, every status code, curl examples
+- [Design](docs/design.md): architecture, design decisions, how to extend
+- [Test cases](docs/test-case.md): test modules and every case covered
+- [Diagrams](docs/diagrams/): layers, UML, request flow
+- [Requirements](docs/requirements.md) and [plan](docs/plan.md)

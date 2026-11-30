@@ -3,23 +3,29 @@
 ```mermaid
 sequenceDiagram
     actor Client
-    participant API as FastAPI
+    participant API as FastAPI (main.py)
+    participant Err as errors.py
     participant Router as routers
     participant CRUD as crud
     participant DB as Session/SQLite
     Client->>API: POST /vehicle {json}
-    alt body is not valid JSON
-        API-->>Client: 400 {error}
+    API->>API: parse JSON, validate VehicleCreate
+    alt not a JSON object
+        API->>Err: RequestValidationError
+        Err-->>Client: 400 ErrorResponse
     else fields invalid
-        API-->>Client: 422 {errors}
+        API->>Err: RequestValidationError
+        Err-->>Client: 422 ErrorResponse (one entry per field)
     else valid
-        API->>Router: VehicleCreate + Session (get_db)
-        Router->>CRUD: create(db, data)
-        CRUD->>DB: INSERT (VIN uppercased), COMMIT
+        API->>Router: VehicleCreate (VIN uppercased) + Session (get_db)
+        Router->>CRUD: create_vehicle(db, data)
+        CRUD->>DB: INSERT, COMMIT
         alt VIN already exists
-            DB-->>CRUD: IntegrityError
-            CRUD-->>Router: raise
-            Router-->>Client: 409 Conflict
+            DB-->>CRUD: IntegrityError (unique index)
+            CRUD->>DB: ROLLBACK
+            CRUD-->>Router: DuplicateVinError
+            Router->>Err: HTTPException 409
+            Err-->>Client: 409 ErrorResponse
         else ok
             DB-->>CRUD: row with new id
             CRUD-->>Router: Vehicle

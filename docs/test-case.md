@@ -8,8 +8,10 @@ Tests can be run with:
 
 ```bash
 make test       # run tests
-make coverage   # run tests + check line coverage
+make coverage   # run tests + check line coverage (currently 100% of app/)
 ```
+
+Component tests use a fresh in-memory SQLite database per test, hence `vehicles.db` is never modified.
 
 ## A. Unit tests (schemas)
 

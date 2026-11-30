@@ -1,5 +1,7 @@
 # Data shapes (UML)
 
+`Vehicle` is the ORM table (`models/vehicle.py`). The Pydantic classes are the request and response bodies: vehicles in `schemas/vehicle.py`, errors in `schemas/error.py`.
+
 ```mermaid
 classDiagram
     direction LR
@@ -27,9 +29,18 @@ classDiagram
     }
     class ErrorResponse {
         <<Pydantic>>
+        +int status
+        +str message
+        +list~FieldError~ errors
+    }
+    class FieldError {
+        <<Pydantic>>
+        +str field
+        +str message
     }
     VehicleBase <|-- VehicleCreate
     VehicleBase <|-- VehicleUpdate
     VehicleBase <|-- VehicleRead
     VehicleRead ..> Vehicle : built from (from_attributes)
+    ErrorResponse o-- FieldError
 ```
