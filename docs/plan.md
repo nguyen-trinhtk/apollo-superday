@@ -36,9 +36,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** schema unit tests pass.
 
 ### 3. CRUD + routes
-- [ ] `crud/vehicle.py`: list, get, create, update, delete
-- [ ] `routers/vehicle.py`: all 5 endpoints with the status codes from the spec
-- [ ] VIN lookup ignores case
+- [x] `crud/vehicle.py`: list, get, create, update, delete
+- [x] `routers/vehicle.py`: all 5 endpoints with the status codes from the spec
+- [x] VIN lookup ignores case
 
 **Deliverable:** every endpoint works when called with curl.
 

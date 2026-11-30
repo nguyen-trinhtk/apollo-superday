@@ -3,15 +3,20 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app import models  # noqa: F401  (not used yet)
 from app.database import Base, engine
+from app.errors import register_error_handlers
+from app.routers import vehicle
 
 
-# App's lifetime
+# --- Lifespan ---
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Import table -> router -> crud -> model"""
     Base.metadata.create_all(bind=engine)
     yield
 
 
+# --- App ---
 app = FastAPI(title="Vehicle Service", lifespan=lifespan)
+register_error_handlers(app)  # one JSON error shape
+app.include_router(vehicle.router)  # Router

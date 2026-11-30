@@ -19,7 +19,7 @@ sequenceDiagram
         alt VIN already exists
             DB-->>CRUD: IntegrityError
             CRUD-->>Router: raise
-            Router-->>Client: 409 or 422 (TBD)
+            Router-->>Client: 409 Conflict
         else ok
             DB-->>CRUD: row with new id
             CRUD-->>Router: Vehicle

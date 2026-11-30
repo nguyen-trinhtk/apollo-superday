@@ -10,6 +10,7 @@ FIRST_MODEL_YEAR = 1886  # first production automobile
 MAX_HORSE_POWER = 10_000
 
 
+# --- Validators ---
 def _check_vin(vin: str) -> str:
     """Uppercase VIN, 17 chars of ASCII chars/digits (except I,O,Q)"""
     if not (vin.isascii() and VIN_PATTERN.fullmatch(vin.upper())):
@@ -32,6 +33,7 @@ def _require_json_number(value: Any) -> Any:
     return value
 
 
+# --- Field types ---
 Vin = Annotated[str, AfterValidator(_check_vin)]
 NonEmptyStr = Annotated[str, Field(min_length=1)]
 ModelYear = Annotated[int, AfterValidator(_check_model_year)]
@@ -42,6 +44,7 @@ Price = Annotated[
 ]
 
 
+# --- Models ---
 class VehicleBase(BaseModel):
     """Fields shared by request and response bodies"""
 
