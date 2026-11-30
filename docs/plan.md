@@ -43,9 +43,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** every endpoint works when called with curl.
 
 ### 4. Error handling
-- [ ] `400` for an unparseable body, `422` for invalid fields
-- [ ] `404` for an unknown VIN
-- [ ] One JSON error shape for all errors
+- [x] `400` for an unparseable body, `422` for invalid fields
+- [x] `404` for an unknown VIN
+- [x] One JSON error shape for all errors
 
 **Deliverable:** each error case returns the right status and a JSON body.
 
