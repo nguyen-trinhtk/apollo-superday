@@ -30,8 +30,8 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** `make run` starts the app and creates the SQLite file.
 
 ### 2. Schemas + unit tests
-- [ ] `schemas/vehicle.py`: create, update and read schemas with validation
-- [ ] `tests/test_vehicle_schema.py`
+- [x] `schemas/vehicle.py`: create, update and read schemas with validation
+- [x] `tests/test_vehicle_schema.py`
 
 **Deliverable:** schema unit tests pass.
 
