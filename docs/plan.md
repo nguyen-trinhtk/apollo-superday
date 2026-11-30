@@ -50,10 +50,10 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** each error case returns the right status and a JSON body.
 
 ### 5. Component tests
-- [ ] `tests/conftest.py`: in-memory SQLite, `TestClient`
-- [ ] `tests/test_vehicle_api.py`: success and error cases for each endpoint
-- [ ] `docs/test-case.md`: test case checklist
-- [ ] Line coverage check
+- [x] `tests/conftest.py`: in-memory SQLite, `TestClient`
+- [x] `tests/test_vehicle_api.py`: success and error cases for each endpoint
+- [x] `docs/test-case.md`: test case checklist
+- [x] Line coverage check
 
 **Deliverable:** `make test` passes.
 

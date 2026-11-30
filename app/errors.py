@@ -5,11 +5,13 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
 
 from app.schemas.error import ErrorResponse, FieldError
 
 logger = logging.getLogger(__name__)
 VALUE_ERROR_PREFIX = "Value error, "  # Prefix for Pydantic error message
+HTTP_METHODS = ("DELETE", "GET", "POST", "PUT")  # allowed methods
 
 
 # --- Helpers ---
@@ -47,15 +49,28 @@ async def _validation_handler(_request: Request, exc: RequestValidationError) ->
             reason = "Request body must be a JSON object"
         return _error_response(status.HTTP_400_BAD_REQUEST, reason)
     return _error_response(
-        status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
         "Validation failed",
         [_field_error(e) for e in errors],
     )
 
 
-async def _http_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+async def _http_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     """HTTP errors like 404, 405, 409"""
-    return _error_response(exc.status_code, str(exc.detail), headers=exc.headers)
+    headers = exc.headers
+    if exc.status_code == 405:
+        # List of allowed methods
+        allowed = [
+            method
+            for method in HTTP_METHODS
+            if any(
+                r.matches({**request.scope, "method": method})[0] == Match.FULL
+                for r in request.app.routes
+            )
+        ]
+        # Join allowed methods in header
+        headers = {**(headers or {}), "Allow": ", ".join(allowed)}
+    return _error_response(exc.status_code, str(exc.detail), headers=headers)
 
 
 async def _unhandled_handler(_request: Request, exc: Exception) -> JSONResponse:
@@ -68,4 +83,4 @@ def register_error_handlers(app: FastAPI) -> None:
     """Register error handler into app"""
     app.add_exception_handler(RequestValidationError, _validation_handler)
     app.add_exception_handler(StarletteHTTPException, _http_handler)
-    app.add_exception_handler(Exception, _unhandled_handler) # Any other exceptions
+    app.add_exception_handler(Exception, _unhandled_handler)  # Any other exceptions

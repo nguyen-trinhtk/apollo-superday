@@ -64,4 +64,16 @@ _TBD_
 
 ## Running Tests
 
-_TBD_
+```bash
+make test       # all tests
+make coverage   # tests + line coverage of app/ (currently 100%)
+```
+
+| Module | Type | Description |
+|---|---|---|
+| `tests/test_vehicle_schema.py` | Unit | Covers every validation rule on the Pydantic schemas |
+| `tests/test_vehicle_api.py` | Component | Covers every endpoint over HTTP (status codes, bodies, stored state, error shape) |
+
+Since component tests run against a fresh in-memory SQLite database per test, `vehicles.db` is never touched. 
+
+Full list of test cases is in [docs/test-case.md](docs/test-case.md).

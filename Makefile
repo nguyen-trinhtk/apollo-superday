@@ -5,7 +5,7 @@ PYTHON ?= python3.12
 VENV   := .venv
 BIN    := $(VENV)/bin
 
-.PHONY: install run test lint format clean
+.PHONY: install run test coverage lint format clean
 
 $(BIN)/activate:
 	$(PYTHON) -m venv $(VENV)
@@ -19,6 +19,9 @@ run:
 
 test:
 	$(BIN)/pytest
+
+coverage:
+	$(BIN)/pytest --cov=app --cov-report=term-missing
 
 lint:
 	$(BIN)/ruff check .

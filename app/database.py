@@ -6,7 +6,6 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
-
 # --- Engine ---
 connect_args = {}
 if settings.database_url.startswith("sqlite"):
