@@ -1,6 +1,12 @@
 # Layers
 
-Each layer only calls the one to its right. `crud` knows nothing about HTTP, and routers never touch SQL. Every error, whether raised by FastAPI or by a router, goes through `errors.py` and comes back in the same JSON shape.
+This document conveys the different layers of this app, which is designed following the two main principles:
+
+- **Single-responsibility abstractions**: Each layer has one responsibility (SRP) and only calls layers to its next layer (so, e.g., Routers never calls SQL, and `crud` doesn't interface with HTTP).
+
+- **Error handling**: Every error from any module goes through `errors.py`, then propagates back to the client in the same JSON shape (dotted arrow).
+
+## Diagram
 
 ```mermaid
 flowchart LR
