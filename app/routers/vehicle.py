@@ -42,8 +42,7 @@ def create_vehicle(data: VehicleCreate, db: DbSession):
     """Create a new vehicle"""
     try:
         return crud.create_vehicle(db, data)
-    except crud.DuplicateVinError as e:
-        """Existence conflict"""
+    except crud.DuplicateVinError as e:  # VIN already stored
         raise HTTPException(status.HTTP_409_CONFLICT, f"Vehicle {data.vin} already exists") from e
 
 

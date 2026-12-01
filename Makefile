@@ -1,5 +1,5 @@
-# Makefile to setup virtual environment
-# and run on arbitrary OS
+# Makefile to set up the virtual environment
+# and run common tasks (Unix shell)
 
 PYTHON ?= python3.12
 VENV   := .venv

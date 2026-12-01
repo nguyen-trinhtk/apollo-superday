@@ -26,7 +26,7 @@ Client → main.py (FastAPI) → routers/ (HTTP) → crud/ (DB operations) → m
 
 - `routers/` handle HTTP (status codes, including `404` and `409`) and never touch SQL.
 - `crud/` handles DB operations and knows nothing about HTTP. It returns `None` for a missing vehicle, and raises `DuplicateVinError` for a duplicate VIN.
-- `database.py` opens one session per request (`get_db`), with one commit per write.
+- `database.py` opens one session per request (`get_db`), and `crud/` commits once per write.
 
 For diagrams, see [layers](diagrams/layers.md), [data model](diagrams/data-model.md) and [request flow](diagrams/request-flow.md).
 
@@ -44,7 +44,7 @@ apollo-superday/
 │   ├── schemas/error.py       # ErrorResponse, FieldError
 │   ├── crud/vehicle.py        # DB operations
 │   └── routers/vehicle.py     # /vehicle endpoints
-├── docs/                      # API reference, design, test cases, diagrams, plan
+├── docs/                      # requirements, API reference, design, test cases, diagrams, plan
 ├── tests/
 │   ├── conftest.py            # in-memory SQLite + TestClient fixtures
 │   ├── test_vehicle_schema.py # unit tests (validation rules)
@@ -116,4 +116,4 @@ Every error uses one body: `{"status", "message", "errors": [{"field", "message"
 - **Add a resource**: create its model, schema, crud and router, then register the router in `main.py` (`app.include_router`). Import the model before startup, so `create_all` creates its table.
 - **Switch database**: set `DATABASE_URL` (e.g. `postgresql+psycopg://user:pass@host/db`) and add the driver to `pyproject.toml`.
 
-Next steps for production: Alembic migrations, pagination, authentication, and a Dockerfile.
+Next steps for production: Alembic migrations, pagination and authentication.

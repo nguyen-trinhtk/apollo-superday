@@ -22,7 +22,7 @@ def _check_model_year(year: int) -> int:
     """1886 <= model_year <= this_year + 1"""
     latest = date.today().year + 1  # for early sales
     if not FIRST_MODEL_YEAR <= year <= latest:
-        raise ValueError(f"model year must be between {FIRST_MODEL_YEAR} and {latest}")
+        raise ValueError(f"Model year must be between {FIRST_MODEL_YEAR} and {latest}")
     return year
 
 
@@ -70,7 +70,7 @@ class VehicleUpdate(VehicleBase):
 
 
 class VehicleRead(VehicleBase):
-    """Build JSON from Vehical database row"""
+    """Build JSON from Vehicle database row"""
 
     model_config = ConfigDict(from_attributes=True)
     id: int  # send in responses

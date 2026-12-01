@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Checkpoints in build order. Design decisions are made as they come up and recorded in the README.
+Checkpoints in build order. Design decisions are made as they come up, and they are recorded in [Design](design.md).
 
 ## A. Tech stack
 
@@ -58,9 +58,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 **Deliverable:** `make test` passes.
 
 ### 6. Docs + submission
-- [x] README: setup, run, test, curl examples, design decisions, how to extend
+- [x] README and `docs/`: setup, run, test, curl examples, design decisions, how to extend
 - [x] A fresh clone builds, passes tests and runs
-- [ ] Pushed to a public GitHub repo
+- [x] Pushed to a public GitHub repo
 - [x] UML and architectural diagrams (`docs/diagrams/`)
 
 **Deliverable:** a public repo that runs on localhost by following the README.
@@ -68,13 +68,9 @@ Checkpoints in build order. Design decisions are made as they come up and record
 ### 7. CI + hosting
 - [x] `.github/workflows/ci.yml`: on push and PR to `main`, Python 3.12, `make install`, `make lint`, `make coverage`
 - [x] CI status badge in README
-- [ ] Host on Render's free tier (GitHub Pages only serves static sites; Heroku has no free tier)
+- [x] Host on Render's free tier (GitHub Pages only serves static sites; Heroku has no free tier)
 - [x] `render.yaml`: Python 3.12 (`.python-version`), build `pip install .`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - [x] Auto-deploy from `main` only after CI passes (`autoDeployTrigger: checksPass`)
-- [ ] README: live URL, ~1 min cold start after 15 min idle, data resets on restart (SQLite on an ephemeral disk)
+- [x] README: live URL, ~1 min cold start after 15 min idle, data resets on restart (SQLite on an ephemeral disk)
 
 **Deliverable:** CI passes on `main`, and the curl examples in `docs/api.md` work against the live URL.
-
-## Stretch
-- [ ] Dockerfile
-- [ ] Coverage threshold

@@ -11,7 +11,7 @@ from app.routers import vehicle
 # --- Lifespan ---
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Import table -> router -> crud -> model"""
+    """Create tables on startup (models are registered via imports: routers -> crud -> models)"""
     Base.metadata.create_all(bind=engine)
     yield
 

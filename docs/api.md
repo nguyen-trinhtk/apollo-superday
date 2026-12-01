@@ -59,8 +59,16 @@ The following error codes can be returned:
 
 All errors share the same body format. The `errors` list contains each invalid field on a `422`, and is empty otherwise. A typical error body would look like:
 ```json
-{"status": 422, "message": "Validation failed",
- "errors": [{"field": "horse_power", "message": "Input should be a valid integer"}]}
+{
+  "status": 422,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "horse_power",
+      "message": "Input should be a valid integer"
+    }
+  ]
+}
 ```
 
 ## Examples
@@ -69,16 +77,31 @@ All errors share the same body format. The `errors` list contains each invalid f
 
 Create a vehicle with:
 ```bash
-curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' \
-  -d '{"vin": "1HGCM82633A004352", "manufacturer_name": "Honda", "description": "Sedan",
-       "horse_power": 240, "model_name": "Accord", "model_year": 2023,
-       "purchase_price": 25999.99, "fuel_type": "Gasoline"}'
+curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' -d '{
+  "vin": "1HGCM82633A004352",
+  "manufacturer_name": "Honda",
+  "description": "Sedan",
+  "horse_power": 240,
+  "model_name": "Accord",
+  "model_year": 2023,
+  "purchase_price": 25999.99,
+  "fuel_type": "Gasoline"
+}'
 ```
 
 The response would look like:
 ```json
-{"vin": "1HGCM82633A004352", "manufacturer_name": "Honda", "description": "Sedan", "horse_power": 240,
- "model_name": "Accord", "model_year": 2023, "purchase_price": 25999.99, "fuel_type": "Gasoline", "id": 1}
+{
+  "vin": "1HGCM82633A004352",
+  "manufacturer_name": "Honda",
+  "description": "Sedan",
+  "horse_power": 240,
+  "model_name": "Accord",
+  "model_year": 2023,
+  "purchase_price": 25999.99,
+  "fuel_type": "Gasoline",
+  "id": 1
+}
 ```
 
 List all vehicles with:
@@ -93,10 +116,16 @@ curl http://127.0.0.1:8000/vehicle/1hgcm82633a004352
 
 Replace a vehicle (full body required) with:
 ```bash
-curl -X PUT http://127.0.0.1:8000/vehicle/1HGCM82633A004352 -H 'Content-Type: application/json' \
-  -d '{"vin": "1HGCM82633A004352", "manufacturer_name": "Honda", "description": "Sedan, one owner",
-       "horse_power": 240, "model_name": "Accord", "model_year": 2023,
-       "purchase_price": 23500, "fuel_type": "Gasoline"}'
+curl -X PUT http://127.0.0.1:8000/vehicle/1HGCM82633A004352 -H 'Content-Type: application/json' -d '{
+  "vin": "1HGCM82633A004352",
+  "manufacturer_name": "Honda",
+  "description": "Sedan, one owner",
+  "horse_power": 240,
+  "model_name": "Accord",
+  "model_year": 2023,
+  "purchase_price": 23500,
+  "fuel_type": "Gasoline"
+}'
 ```
 
 Delete a vehicle with:
@@ -108,29 +137,62 @@ curl -i -X DELETE http://127.0.0.1:8000/vehicle/1HGCM82633A004352
 
 Sending the same create request twice returns `409`:
 ```json
-{"status": 409, "message": "Vehicle 1HGCM82633A004352 already exists", "errors": []}
+{
+  "status": 409,
+  "message": "Vehicle 1HGCM82633A004352 already exists",
+  "errors": []
+}
 ```
 
 Malformed JSON returns `400`:
 ```bash
 curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' -d '{"vin":'
-# {"status": 400, "message": "Malformed JSON: Expecting value", "errors": []}
+# {
+#   "status": 400,
+#   "message": "Malformed JSON: Expecting value",
+#   "errors": []
+# }
 ```
 
 Invalid fields return `422`, with all of them listed at once:
 ```bash
-curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' \
-  -d '{"vin": "abc", "manufacturer_name": "Honda", "description": "Sedan", "horse_power": "240",
-       "model_name": "Accord", "model_year": 2023, "purchase_price": 25999.99,
-       "fuel_type": "Gasoline", "color": "red"}'
-# {"status": 422, "message": "Validation failed", "errors": [
-#   {"field": "vin", "message": "VIN must be 17 characters: digits and letters except I, O, Q"},
-#   {"field": "horse_power", "message": "Input should be a valid integer"},
-#   {"field": "color", "message": "Extra inputs are not permitted"}]}
+curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' -d '{
+  "vin": "abc",
+  "manufacturer_name": "Honda",
+  "description": "Sedan",
+  "horse_power": "240",
+  "model_name": "Accord",
+  "model_year": 2023,
+  "purchase_price": 25999.99,
+  "fuel_type": "Gasoline",
+  "color": "red"
+}'
+# {
+#   "status": 422,
+#   "message": "Validation failed",
+#   "errors": [
+#     {
+#       "field": "vin",
+#       "message": "VIN must be 17 characters: digits and letters except I, O, Q"
+#     },
+#     {
+#       "field": "horse_power",
+#       "message": "Input should be a valid integer"
+#     },
+#     {
+#       "field": "color",
+#       "message": "Extra inputs are not permitted"
+#     }
+#   ]
+# }
 ```
 
 An unknown (or deleted) VIN returns `404`:
 ```bash
 curl http://127.0.0.1:8000/vehicle/1HGCM82633A004352
-# {"status": 404, "message": "Vehicle 1HGCM82633A004352 not found", "errors": []}
+# {
+#   "status": 404,
+#   "message": "Vehicle 1HGCM82633A004352 not found",
+#   "errors": []
+# }
 ```

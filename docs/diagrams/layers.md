@@ -2,7 +2,7 @@
 
 This document conveys the different layers of this app, which is designed following the two main principles:
 
-- **Single-responsibility abstractions**: Each layer has one responsibility (SRP) and only calls layers to its next layer (so, e.g., Routers never calls SQL, and `crud` doesn't interface with HTTP).
+- **Single-responsibility abstractions**: Each layer has one responsibility (SRP) and only calls the layer below it (e.g. `routers/` never touch SQL, and `crud/` knows nothing about HTTP).
 
 - **Error handling**: Every error from any module goes through `errors.py`, then propagates back to the client in the same JSON shape (dotted arrow).
 

@@ -56,10 +56,16 @@ The following methods are supported by this service:
 
 API requests can be sent via `curl`. For example, one can create a vehicle with:
 ```bash
-curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' \
-  -d '{"vin": "1HGCM82633A004352", "manufacturer_name": "Honda", "description": "Sedan",
-       "horse_power": 240, "model_name": "Accord", "model_year": 2023,
-       "purchase_price": 25999.99, "fuel_type": "Gasoline"}'
+curl -X POST http://127.0.0.1:8000/vehicle -H 'Content-Type: application/json' -d '{
+  "vin": "1HGCM82633A004352",
+  "manufacturer_name": "Honda",
+  "description": "Sedan",
+  "horse_power": 240,
+  "model_name": "Accord",
+  "model_year": 2023,
+  "purchase_price": 25999.99,
+  "fuel_type": "Gasoline"
+}'
 ```
 
 For all field rules, see [API reference](docs/api.md).
@@ -68,28 +74,41 @@ For all field rules, see [API reference](docs/api.md).
 
 | Status | Cause |
 |---|---|
-| `400` | Malformed JSON |
-| `404` | Unknown VIN |
+| `400` | Body is not a JSON object (malformed, empty, or not JSON) |
+| `404` | Unknown VIN or route |
+| `405` | Method not supported on the path |
 | `409` | Duplicate VIN |
 | `422` | Missing or invalid field |
+| `500` | Unexpected error |
 
-A typical error return body would look like: 
-
+A typical error body would look like:
 ```json
-{"status": 422, "message": "Validation failed",
- "errors": [{"field": "horse_power", "message": "Input should be a valid integer"}]}
+{
+  "status": 422,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "horse_power",
+      "message": "Input should be a valid integer"
+    }
+  ]
+}
 ```
 
 ## Testing
 
 ```bash
-make test    # run tests
-make lint    # check style
+make test       # run tests
+make coverage   # run tests + line coverage
+make lint       # check style
+make format     # fix style
 ```
+
+For all test cases, see [Test cases](docs/test-case.md).
 
 ## Deployment
 
-- CI: via GitHub Actions lint + tests on push
+- CI: via GitHub Actions lint + tests (with coverage) on push and PR to `main`
 - Cloud hosting: on Render, branch `main` (after CI passes)
     - Since Render hosting is on free tier, service needs about 1 minute to startup after long idle (>15min). Also, data will be reset on restart.
 
