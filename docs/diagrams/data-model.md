@@ -1,6 +1,13 @@
-# Data shapes (UML)
+# Data model (UML)
 
-`Vehicle` is the ORM table (`models/vehicle.py`). The Pydantic classes are the request and response bodies: vehicles in `schemas/vehicle.py`, errors in `schemas/error.py`.
+This diagram shows how a vehicle is represented in the database and in the API:
+
+- **`Vehicle`** (`models/vehicle.py`): the database table
+- **`VehicleCreate` / `VehicleUpdate`** (`schemas/vehicle.py`): `POST` and `PUT` request bodies (fields + rules from `VehicleBase`)
+- **`VehicleRead`** (`schemas/vehicle.py`): response body (shared fields + `id`)
+- **`ErrorResponse`** (`schemas/error.py`): error body (one `FieldError` per invalid field)
+
+## Diagram
 
 ```mermaid
 classDiagram

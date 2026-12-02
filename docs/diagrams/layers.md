@@ -1,6 +1,6 @@
 # Layers
 
-This document conveys the different layers of this app, which is designed following the two main principles:
+This document shows the app's layers, which follow two main principles:
 
 - **Single-responsibility abstractions**: Each layer has one responsibility (SRP) and only calls the layer below it (e.g. `routers/` never touch SQL, and `crud/` knows nothing about HTTP).
 

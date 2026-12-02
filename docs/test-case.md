@@ -1,106 +1,105 @@
 # Test Cases
 
-This document includes the test cases for the Vehicle service:
-- **Unit tests** (`tests/test_vehicle_schema.py`): test Pydantic schema validation rules
-- **Component tests** (`tests/test_vehicle_api.py`): test API endpoints end to end over HTTP
+This document lists the test cases for the Vehicle service:
+- **Unit tests** (`tests/test_vehicle_schema.py`): Pydantic schema validation rules
+- **Component tests** (`tests/test_vehicle_api.py`): API endpoints, end to end over HTTP
 
 Tests can be run with:
-
 ```bash
 make test       # run tests
-make coverage   # run tests + check line coverage (currently 100% of app/)
+make coverage   # run tests + line coverage
 ```
 
-Component tests use a fresh in-memory SQLite database per test, hence `vehicles.db` is never modified.
+Component tests use a fresh in-memory SQLite database per test, so `vehicles.db` is never modified.
 
 ## A. Unit tests (schemas)
 
 ### 1. Valid body
-- [x] Create and update schemas accept a complete, well-formed vehicle
+- Create and update schemas accept a complete, well-formed vehicle
 
 ### 2. Body shape
-- [x] Every error reported at once (empty object → all 8 fields; several bad fields → each listed)
-- [x] Non-object body (`[]`, `[{...}]`, `"x"`, `1`, `null`) rejected
+- All errors are reported at once (an empty object lists all 8 fields, and several bad fields are each listed)
+- Non-object bodies (`[]`, `[{...}]`, `"x"`, `1`, `null`) are rejected
 
 ### 3. Unknown fields
-- [x] Extra field (`color`) rejected
-- [x] Client-sent `id` rejected
-- [x] Keys are case-sensitive (`VIN` ≠ `vin`)
+- Extra field (`color`) is rejected
+- Client-sent `id` is rejected
+- Keys are case-sensitive (`VIN` is not `vin`)
 
 ### 4. Missing / null
-- [x] Each field required, on create and update
-- [x] Each field rejects `null`
+- Each field is required, on create and update
+- Each field rejects `null`
 
 ### 5. Strict types
-- [x] `horse_power`, `model_year` reject `"300"`, `300.0`, `300.5`, `true`, `[]`, `{}`
-- [x] VIN and text fields reject numbers, booleans, arrays, objects
+- `horse_power` and `model_year` reject `"300"`, `300.0`, `300.5`, `true`, `[]` and `{}`
+- VIN and text fields reject numbers, booleans, arrays and objects
 
 ### 6. VIN
-VIN follows ISO 3779
-- [x] Trimmed and uppercased (`" 1hgcm... "` → `"1HGCM..."`)
-- [x] All digits or all letters accepted
-- [x] Rejected: 16 or 18 chars, `I`/`O`/`Q` in any case, symbol, inner space, non-ASCII (`É`, `ß`, full-width digit), empty, blank
+VINs follow ISO 3779.
+- Trimmed and uppercased (`" 1hgcm... "` becomes `"1HGCM..."`)
+- All digits or all letters are accepted unless rejected by the below rule.
+- Rejected: 16 or 18 characters, `I`/`O`/`Q` in any case, symbols, inner spaces, non-ASCII (`É`, `ß`, full-width digits), empty, blank
 
 ### 7. Text fields
-- [x] Trimmed, inner spaces kept
-- [x] Unicode accepted (`Citroën`)
-- [x] Empty or whitespace-only rejected
+- Trimmed, with inner spaces kept
+- Unicode is accepted (`Citroën`)
+- Empty or whitespace-only is rejected
 
 ### 8. horse_power
-- [x] `1` and `10000` accepted
-- [x] `0`, `-1`, `10001`, `2**63` rejected
+- Accepted: `1`, `10000`
+- Rejected: `0`, `-1`, `10001`, `2**63`
 
 ### 9. model_year
-- [x] `1886`, this year, next year accepted
-- [x] `1885`, two years ahead, `0`, negative rejected
+- Accepted: `1886`, this year, next year
+- Rejected: `1885`, two years ahead, `0`, negative
 
 ### 10. purchase_price
-- [x] Accepted: `0`, `1`, `0.1` (stored exactly), `19999.5`, `1e2`, max `9999999999.99`, `Decimal`
-- [x] Rejected: negative, 3+ decimals, 11+ integer digits, string, boolean, array, object, `NaN`, `±Infinity`
+- Accepted: `0`, `1`, `0.1` (stored exactly), `19999.5`, `1e2`, max `9999999999.99`, `Decimal`
+- Rejected: negative, 3+ decimals, 11+ integer digits, string, boolean, array, object, `NaN`, `Infinity`, `-Infinity`
 
 ### 11. Raw JSON
-- [x] Same rules when parsing a JSON string
+- The same rules apply when parsing a JSON string
 
 ### 12. Read schema
-- [x] Built from an ORM row, includes `id`
-- [x] Exact keys: `id` + the 8 attributes
-- [x] `purchase_price` serialized as a JSON number, not a string
+- Built from an ORM row, and includes `id`
+- Has exactly `id` and the 8 fields
+- `purchase_price` is serialized as a JSON number, not a string
 
 ## B. Component tests
 
 ### 1. GET /vehicle
-- [x] Empty table → `200 []`
-- [x] All records, ordered by id
+- Empty table returns `200` with `[]`
+- All records are returned, ordered by `id`
 
 ### 2. POST /vehicle
-- [x] Valid body → `201`, body = input + integer `id`, record stored
-- [x] VIN in any case, padded → stored and returned uppercase
-- [x] `purchase_price` round-trips as a JSON number (`0`, `0.1`, `25999.99`, max `9999999999.99`)
-- [x] Existing VIN, same or different case → `409`, store unchanged
-- [x] Invalid attribute → `422` naming that field, nothing stored: bad VIN, string for int, null, out of range, unknown field, client-sent `id`
-- [x] Empty object → `422` listing all 8 fields at once
-- [x] `422` body: `"Validation failed"`, clean messages (no `"Value error, "` prefix)
-- [x] Malformed JSON → `400 "Malformed JSON: ..."`, empty `errors`
-- [x] Valid JSON that isn't an object (`[]`, `[{...}]`, `"x"`, `1`, `null`) or empty body → `400`
-- [x] Non-JSON content type (`text/plain`) → `400`
+- Valid body returns `201` with the input plus an integer `id`, and the record is stored
+- VIN in any case (with padding) is stored and returned in uppercase
+- `purchase_price` round-trips as a JSON number (`0`, `0.1`, `25999.99`, max `9999999999.99`)
+- Existing VIN (same or different case) returns `409`, and nothing changes
+- An invalid field returns `422` naming that field, and nothing is stored (bad VIN, string for int, null, out of range, unknown field, client-sent `id`)
+- Empty object returns `422` listing all 8 fields
+- `422` body has `"Validation failed"` and clean messages (no `"Value error, "` prefix)
+- Malformed JSON returns `400` with `"Malformed JSON: ..."` and empty `errors`
+- Valid JSON that isn't an object (`[]`, `[{...}]`, `"x"`, `1`, `null`), or an empty body, returns `400`
+- Non-JSON content type (`text/plain`) returns `400`
 
 ### 3. GET /vehicle/{vin}
-- [x] Existing VIN, any case → `200` with the record
-- [x] Unknown VIN, or not a valid VIN (`abc`) → `404 "Vehicle <VIN> not found"`
+- Existing VIN (any case) returns `200` with the record
+- Unknown or invalid VIN (`abc`) returns `404` with `"Vehicle <VIN> not found"`
 
 ### 4. PUT /vehicle/{vin}
-- [x] Full valid body → `200`, same `id`, change stored; path and body VIN compared case-insensitively
-- [x] Unknown VIN → `404`, also when body VIN differs (404 checked first)
-- [x] Body VIN ≠ path VIN → `422` on field `vin`, store unchanged
-- [x] Partial body or invalid attribute → `422`, store unchanged
-- [x] Malformed JSON → `400`
+- Full valid body returns `200` with the same `id`, and the change is stored (path and body VIN are compared case-insensitively)
+- Unknown VIN returns `404`, even when the body VIN differs (the `404` check runs first)
+- Body VIN that differs from the path VIN returns `422` on field `vin`, and nothing changes
+- Partial body or invalid field returns `422`, and nothing changes
+- Malformed JSON returns `400`
 
 ### 5. DELETE /vehicle/{vin}
-- [x] Existing VIN, any case → `204` with empty body, record gone, VIN can be reused
-- [x] Unknown VIN → `404`
+- Existing VIN (any case) returns `204` with an empty body, the record is gone, and the VIN can be reused
+- Unknown VIN returns `404`
 
 ### 6. Shared error shape
-- [x] Unknown route → `404`
-- [x] Unsupported method → `405`, `Allow` lists every method on the path (`GET, POST` / `DELETE, GET, PUT`)
-- [x] Unhandled exception → `500 "Internal server error"`, no internals leaked
-- [x] Every error body is `{"status", "message", "errors"}` (checked in each error test)
+- Unknown route returns `404`
+- Unsupported method returns `405`, and `Allow` lists every method on the path (`GET, POST` or `DELETE, GET, PUT`)
+- Unhandled exception returns `500` with `"Internal server error"`, and no internals are leaked
+- Every error body is `{"status", "message", "errors"}` (checked in each error test)
