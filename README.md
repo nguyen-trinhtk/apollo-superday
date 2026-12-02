@@ -14,7 +14,9 @@ Live demo: https://apollo-superday.onrender.com/docs
   - [Errors](#errors)
 - [Testing](#testing)
 - [Deployment](#deployment)
-- [Docs](#docs)
+- [Future improvements](#future-improvements)
+- [Documentation](#documentation)
+- [Takeaway & sign-off](#takeaway--sign-off)
 
 ## Setup
 
@@ -48,7 +50,6 @@ The following methods are supported by this service:
 | `GET` | `/vehicle/{vin}` | Get a vehicle | `200` |
 | `PUT` | `/vehicle/{vin}` | Replace a vehicle | `200` |
 | `DELETE` | `/vehicle/{vin}` | Delete a vehicle | `204` |
-
 
 **Note:**
 - `id` is assigned by the server.
@@ -112,14 +113,39 @@ For all test cases, see [Test cases](docs/test-case.md).
 - Cloud hosting: on Render, branch `main` (after CI passes)
     - Since Render hosting is on free tier, service needs about 1 minute to startup after long idle (>15min). Also, data will be reset on restart.
 
-## Docs
+## Future improvements
 
-Further documentations can be found below:
+- Database: using another database that allowsconcurrent writes and persistent data (e.g. PostgreSQL)
+- Horizontal scaling: adding more server nodes to serve more traffic, with a load balancer
+- Caching: cache data with Redis for faster reads and less database load
+- Pagination: (especially for `GET/vehicle`) list vehicles on a specific page only (via page limit + offset)
+- Security: protected database writes from malicious actions with authentication and rate limiting
+- Observability: ensure service issues can be found and fixed quickly (i.e. health check via logs, metrics, tracing)
+- Containers: package (app + dependencies) as one Docker image to make runs reproducible across all setup (local/CI/prod)
+
+## Documentation
+
+Further documentation can be found below:
 
 | Document | Contents |
 |---|---|
 | [Requirements](docs/requirements.md) | Original exercise spec |
 | [API reference](docs/api.md) | Field rules, status codes, examples |
-| [Design](docs/design.md) | Architecture, decisions, extension guide |
+| [Design](docs/design.md) | Decisions, extension guide |
 | [Diagrams](docs/diagrams/) | Layers, data model, request flow |
 | [Test cases](docs/test-case.md) | All test cases |
+
+## Takeaway & sign-off
+
+During this project, I learned to:
+- Break the requirements down, then plan and build iteratively, tackling them one by one
+- Clarify ambiguous requirements and edge cases, and decide which rules to enforce
+  - The requirements might not contain every detail, so having judgement on these is essential.
+- Carefully analyze test cases (both normal and edge cases)
+  - Especially in the age of AI, I think this is very crucial because we want fast AI-assisted development without breaking things.
+- Document everything cleanly, for both human readers and AI agents
+  - Docs should stay human-readable too, since LLMs tend to sound overly wordy and complicated.
+- Think ahead: what can be done to scale this service, and which design decisions make scaling easier
+  - A nice find was SQLAlchemy, which keeps the database swappable as long as it's SQL (e.g. Postgres in place of SQLite later).
+- Last but not least, make the most out of AI while being aware of its limits
+  - AI helped me a lot in this project given such a short time frame (research, planning, development, testing, deployment, docs). However, it's crucial to carefully review and steer its code to make sure all qualities are met.
